@@ -1,0 +1,48 @@
+# Update a File Through a Python Algorithm (`allow_list.txt`)
+
+## 1. Project Description & Objective
+* **Context:** Access to restricted network resources is controlled via an allow list of authorized IP addresses stored in `"allow_list.txt"`, while revoked IP addresses are tracked in `remove_list`.
+* **Goal:** Automate updating `"allow_list.txt"` by reading the file, filtering out any IP addresses present in `remove_list`, and writing the revised allow list back to the file.
+
+---
+
+## 2. Step-by-Step Algorithm Breakdown
+
+### Step 1: Open & Read the Allow List (`"r"`)
+* Store the target filename in `import_file`, open it safely using a `with` statement in read mode (`"r"`), and load its contents into a string via `.read()`:
+```python
+import_file = "allow_list.txt"
+
+with open(import_file, "r") as file:
+    ip_addresses = file.read()
+```
+
+### Step 2: Convert the String into a List (`.split()`)
+* Break the single string on whitespace and line breaks so individual IP addresses can be modified in a mutable list:
+```python
+ip_addresses = ip_addresses.split()
+```
+
+### Step 3: Iterate & Remove Revoked IP Addresses (`for` + `.remove()`)
+* Loop through `remove_list`, verify each IP exists in `ip_addresses` (preventing a `ValueError` if missing), and remove matching entries:
+```python
+for element in remove_list:
+    if element in ip_addresses:
+        ip_addresses.remove(element)
+```
+
+### Step 4: Join & Overwrite the File (`"\n".join()` + `"w"`)
+* Convert the filtered list back into a newline-separated string and overwrite `"allow_list.txt"` using write mode (`"w"`):
+```python
+ip_addresses = "\n".join(ip_addresses)
+
+with open(import_file, "w") as file:
+    file.write(ip_addresses)
+```
+
+---
+
+## 3. Key Takeaways & Edge Cases
+* **Automatic Cleanup:** Both `with` statements ensure `"allow_list.txt"` closes properly after reading and flushing changes on write.
+* **Type Transitions:** `str` (`.read()`) $\rightarrow$ `list` (`.split()`) $\rightarrow$ `str` (`"\n".join()`) before `.write()`.
+* **Duplicate Guard:** `.remove(element)` deletes the first matching entry (safe when `allow_list.txt` has unique IPs); if duplicates ever exist, a list comprehension (`[ip for ip in ip_addresses if ip not in remove_list]`) removes all occurrences at once.
